@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="tr-rel-title tr-rel-desc">
+  <title id="tr-rel-title">Task Rain — Relajado</title>
+  <desc id="tr-rel-desc">Una gota verde menta de curvas suaves con una onda interior que representa un ritmo tranquilo.</desc>
+  <defs>
+    <linearGradient id="tr-rel-body" x1="85" y1="54" x2="169" y2="217" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C5FFF0"/>
+      <stop offset=".48" stop-color="#68EAC9"/>
+      <stop offset="1" stop-color="#20B998"/>
+    </linearGradient>
+    <linearGradient id="tr-rel-edge" x1="91" y1="71" x2="171" y2="214" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EEFFF9" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#EEFFF9" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M128 27C116 47 58 108 58 151C58 191 87 222 128 222C169 222 198 191 198 151C198 108 140 47 128 27Z" fill="url(#tr-rel-body)" stroke="#123C39" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M128 40C112 63 68 112 68 151C68 186 93 212 128 212C163 212 188 186 188 151C188 112 144 63 128 40Z" stroke="url(#tr-rel-edge)" stroke-width="3"/>
+  <path d="M73 174C88 199 111 207 136 203C158 200 176 186 186 165C181 195 159 214 128 214C102 214 82 199 73 174Z" fill="#078F7D" fill-opacity=".35"/>
+  <path d="M86 149C99 136 112 136 128 149C144 162 157 162 170 149" stroke="#123C39" stroke-width="16" stroke-linecap="round"/>
+  <path d="M88 113C94 100 103 87 112 76" stroke="#F1FFF9" stroke-opacity=".8" stroke-width="7" stroke-linecap="round"/>
+</svg>

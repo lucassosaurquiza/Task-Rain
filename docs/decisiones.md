@@ -214,11 +214,13 @@ No incorporar NestJS en esta etapa.
 - Nueve migraciones SQL versionadas y aplicadas manualmente.
 - Asociación actual opcional de tareas con objetivos mediante PATCH /tasks/:id/objective.
 - Pruebas con Node Test Runner, Supertest y task_rain_test.
-- Frontend con localStorage, todavía separado de la API.
+- Frontend conectado con la API para tareas, objetivos y compromisos.
+  El prototipo con localStorage ya no alimenta las vistas activas.
 
 ### Consecuencias y pendientes
 
-- Integrar el frontend y definir la migración de sus datos.
+- Definir una importación de datos del prototipo local solo si se necesitan;
+  no hay importación automática ni sincronización sin conexión.
 - Completar la consulta del historial de semanas anteriores;
   semanas, creación, retiro, reincorporación y finalización ya están persistidos.
 - Mantener la lógica de negocio independiente de React.
@@ -315,3 +317,82 @@ incorporarla devuelve 409 sin crear semanas ni compromisos.
 Si ya tiene compromiso en esa semana, devuelve 200 con el registro existente,
 sin reactivarlo ni modificar sus fechas, incluso si estaba retirado.
 La reapertura sigue pendiente de P02 y no se realiza mediante incorporación.
+
+## D15 — Integrar el frontend actual con la API y compartir objetivos
+
+Estado: implementación revisada en el árbol de trabajo.
+
+### Implementación observada
+
+- Las vistas activas consumen `/api/tasks`, `/api/objectives` y los endpoints de
+  compromisos semanales.
+- ObjectivesProvider mantiene un estado compartido de objetivos para Header,
+  Inicio, Tareas y Objetivos. useTasks mantiene estado propio por vista.
+- La pantalla Tareas crea, prioriza y asocia tareas; Hoy lista compromisos
+  activos y permite completar o retirar; Objetivos crea y lista metas.
+
+### Alcance
+
+Esta integración reemplaza la afirmación anterior de que frontend y API estaban
+separados. No implica que el ciclo semanal esté completo: el cierre y el
+historial de resultados siguen pendientes. Tampoco agrega autenticación,
+multiusuario ni sincronización sin conexión.
+
+## D16 — Usar el progreso actual para organizar objetivos en Inicio
+
+Estado: criterio actual e implementación visual revisada. Resuelve parcialmente
+la presentación de P06, no el criterio de logro.
+
+### Criterio actual
+
+Para cada objetivo, el progreso visual usa las tareas cuya asociación actual
+apunta a ese objetivo:
+
+`floor(tareas con completedAt / total de tareas asociadas × 100)`
+
+Sin tareas asociadas, el progreso es 0%.
+
+Inicio muestra como máximo tres objetivos con estado `in_progress`. Excluye del
+foco los que tienen al menos una tarea y todas sus tareas actuales completadas.
+Los candidatos restantes se ordenan por:
+
+1. Mayor porcentaje de progreso mostrado.
+2. Mayor cantidad de tareas asociadas.
+3. Fecha de creación más reciente.
+
+Los objetivos en curso con todas sus tareas actuales completadas aparecen en
+una sección separada, **Tareas completadas**, y se informa que el logro aún no
+está confirmado. La pantalla Objetivos muestra la colección completa.
+
+### Consecuencias y límites
+
+- El progreso actual no se calcula a partir del historial de compromisos.
+- Reasignar una tarea puede cambiar el progreso visible de dos objetivos.
+- Completar todas las tareas no cambia automáticamente el estado a `achieved`.
+- La API revisada no expone una operación para confirmar el logro.
+- Faltan definir confirmación, reapertura, archivo, recompensas adicionales
+  a los rangos y el efecto de tareas pendientes al momento del logro.
+
+## D17 — Mostrar un rango personal según objetivos confirmados
+
+Estado: criterio actual implementado en el frontend. No resuelve la
+clasificación semanal ni la racha de P09.
+
+### Criterio actual
+
+El Header cuenta exclusivamente objetivos cuyo estado es `achieved` y muestra:
+
+- 0 a 2 objetivos logrados: **Relajado**.
+- 3 a 5 objetivos logrados: **En movimiento**.
+- 6 o más objetivos logrados: **Determinante**.
+
+El rango incluye el avance hacia el siguiente umbral. Un objetivo con 100% de
+sus tareas actuales completadas no cuenta mientras su estado siga siendo
+`in_progress`.
+
+### Límite
+
+Este rango es un reconocimiento personal acumulado. No clasifica semanas, no
+define una semana positiva, no modifica R04 y no establece condiciones de
+racha. Como la transición a `achieved` sigue pendiente en P06, el circuito aún
+no está completo de punta a punta.

@@ -2,7 +2,8 @@
 
 ## Requisitos
 
-- Node.js 24 y dependencias instaladas desde la raiz con `npm ci`.
+- Node.js 24 como versión de referencia y dependencias instaladas
+  desde la raíz con `npm ci`.
 - PostgreSQL funcionando.
 - Rol `task_rain_app` creado, con permiso de inicio de sesion.
 - Base exclusiva `task_rain_test`, propiedad de `postgres`.
@@ -78,6 +79,9 @@ npm run test:unit -w apps/api
 La suite completa ejecuta app.test.ts, date.test.ts y objective-validation.test.ts.
 
 ## Cobertura actual
+
+Esta sección describe los casos presentes en el código de pruebas;
+no equivale a una nueva ejecución satisfactoria.
 
 La suite contiene 46 pruebas: 40 de integración y 6 unitarias.
 
@@ -190,8 +194,10 @@ de integración existentes también pasan por el validador desde la ruta.
 Aceptar períodos en una prueba unitaria no comprueba su persistencia;
 la creación válida por HTTP está cubierta con monthly y weekly.
 
-Última ejecución verificada: 18 de noviembre de 2026, 46 aprobadas,
-0 fallidas. Actualizar este resultado cuando cambie la suite.
+Registro histórico conservado de la documentación anterior: el 18 de noviembre
+de 2026 se informó una ejecución completa con 46 pruebas aprobadas y 0 fallidas.
+La actualización documental actual no reejecutó esa suite. Este registro no
+certifica el estado actual de PostgreSQL ni reemplaza una nueva ejecución.
 
 Antes de las pruebas de integración se verifica el entorno y la base real.
 Las pruebas que crean tareas u objetivos eliminan sus propios registros

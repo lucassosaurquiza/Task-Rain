@@ -2,7 +2,7 @@
 
 ## Propósito y estado
 
-Estos documentos describen el producto que se quiere construir.
+Estos documentos describen el producto, su implementación actual y el diseño pendiente.
 Documentar una regla no significa que ya esté implementada o verificada.
 La referencia son los requisitos y las decisiones confirmadas por el usuario.
 
@@ -14,7 +14,7 @@ La referencia son los requisitos y las decisiones confirmadas por el usuario.
 4. [Arquitectura](arquitectura.md): estructura actual y diseño técnico propuesto.
 5. [Decisiones](decisiones.md): decisiones aceptadas y propuestas reemplazadas.
 6. [Aprendizaje](aprendizaje.md): registro personal de lo aprendido.
-7. [Pruebas de API](pruebas-api.md): preparacion y ejecucion de tests.
+7. [Pruebas de API](pruebas-api.md): preparación, ejecución y resultados documentados.
 
 Las fórmulas y los umbrales se mantienen en reglas-de-negocio.md.
 Los otros documentos los referencian para evitar versiones contradictorias.
@@ -31,36 +31,26 @@ Cada funcionalidad tiene además una referencia a su estado de implementación.
 
 ## Cómo continuar
 
-1. Mantener la documentación alineada con las reglas y la implementación.
-2. Resolver las decisiones pendientes que afecten a cada función
-   antes de implementarla.
-3. Revisar la separación de validación, HTTP y persistencia antes de ampliar
-   las rutas. La creación y listado de objetivos con campos opcionales,
-   la edición de títulos de tareas y su importancia ya están implementados
-   y cuentan con pruebas. Los validadores de fechas y creación de objetivos
-   ya son independientes de HTTP y PostgreSQL; POST utiliza el de objetivos.
-   Las consultas están separadas en objectives.repository.ts y
-   tasks.repository.ts; las rutas coordinan la validación y las respuestas
-   HTTP. Las reglas de UUID y título de tareas están compartidas en
-   validation/uuid.ts y validation/task.ts. La comprobación del booleano
-   isImportant permanece en su ruta.
-4. Integrar el listado semanal y la finalización con Hoy.
-   PATCH /tasks/:id/complete completa la tarea y su compromiso compatible
-   en una transacción, sin modificar compromisos de otras semanas.
-   Retiro y reincorporación conservan el compromiso original; active=true
-   permite consultar solo los no retirados y no completados.
-   GET /weekly-commitments/current ya consulta compromisos sin crear registros.
-   La creación de
-   compromisos vinculados a objetivos ya está implementada, con transacción,
-   calendario de Buenos Aires y protección contra duplicados por tarea y semana.
-   El servicio coordina las reglas y los repositorios; las rutas traducen a HTTP.
-5. Completar el inicio del seguimiento y las semanas vacías de D11, e implementar
-   el cierre semanal y la conservación del historial.
-6. Conectar el frontend con la API y definir cómo migrar los datos
-   locales sin pérdidas ni compromisos históricos inventados.
-7. Implementar estadísticas, clasificación, rachas y reconocimientos
-   únicamente según las reglas aprobadas.
-8. Ampliar las pruebas automatizadas y verificar el uso diario.
+La integración de tareas, objetivos y Hoy con la API ya está implementada.
+Inicio muestra progreso real de objetivos y el encabezado muestra el rango.
+ObjectivesProvider comparte el estado de objetivos entre las vistas;
+las tareas se consultan mediante useTasks al montar cada vista que lo utiliza.
+
+Próximos pasos propuestos:
+
+1. Verificar visualmente Inicio, la grilla de Objetivos y el rango,
+   incluyendo carga, error, ausencia de datos y navegación.
+2. Resolver lo pendiente de P06 antes de implementar la confirmación del logro:
+   completar todas las tareas no equivale a cambiar el objetivo a achieved.
+3. Implementar esa acción desde persistencia y API hasta la interfaz,
+   con validaciones y pruebas proporcionales a las reglas acordadas.
+4. Completar D11: inicio del seguimiento y semanas posteriores vacías;
+   después implementar el cierre semanal y sus resultados históricos.
+5. Resolver las reglas faltantes antes de agregar clasificación semanal,
+   rachas o agregaciones mensuales y anuales.
+6. Evaluar la importación de datos del prototipo local si todavía se necesitan,
+   preservando el origen y sin inventar compromisos históricos.
+7. Verificar el uso diario y priorizar las siguientes mejoras con esa evidencia.
 
 Este orden es una propuesta incremental. Las funciones existentes
 del backend y sus pruebas están documentadas en pruebas-api.md.
@@ -77,3 +67,5 @@ Antes de desarrollar una función:
 - Registrar decisiones nuevas sin borrar el motivo de las anteriores.
 
 La documentación no sustituye la revisión del código ni las pruebas.
+Durante la mentoría, los cambios de lógica se trabajan paso a paso con el usuario;
+la actualización de Markdown queda a cargo del asistente, según su preferencia.

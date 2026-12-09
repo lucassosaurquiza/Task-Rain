@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="tr-det-title tr-det-desc">
+  <title id="tr-det-title">Task Rain — Determinante</title>
+  <desc id="tr-det-desc">Una gota dorada de contorno facetado, con una marca de verificación que representa un logro alcanzado.</desc>
+  <defs>
+    <linearGradient id="tr-det-body" x1="89" y1="51" x2="171" y2="212" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF0B7"/>
+      <stop offset=".48" stop-color="#F8CC69"/>
+      <stop offset="1" stop-color="#E69B3C"/>
+    </linearGradient>
+    <linearGradient id="tr-det-edge" x1="96" y1="66" x2="165" y2="215" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFADE" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFFADE" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M128 26L192 105L202 156L181 198L128 226L75 198L54 156L64 105L128 26Z" fill="url(#tr-det-body)" stroke="#51351B" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M128 26V80L64 105L128 26Z" fill="#FFF8D7" fill-opacity=".45"/>
+  <path d="M128 80L192 105L128 26V80Z" fill="#DFA044" fill-opacity=".4"/>
+  <path d="M54 156L90 180L128 226L75 198L54 156Z" fill="#D68B2D" fill-opacity=".55"/>
+  <path d="M202 156L166 180L128 226L181 198L202 156Z" fill="#B97628" fill-opacity=".35"/>
+  <path d="M128 41L183 109L192 155L174 191L128 215L82 191L64 155L73 109L128 41Z" stroke="url(#tr-det-edge)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M94 145L117 168L164 119" stroke="#51351B" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

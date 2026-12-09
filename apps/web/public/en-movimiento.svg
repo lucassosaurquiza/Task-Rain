@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="tr-mov-title tr-mov-desc">
+  <title id="tr-mov-title">Task Rain — En movimiento</title>
+  <desc id="tr-mov-desc">Una gota violeta inclinada, con una estela y una flecha ascendente que representan impulso.</desc>
+  <defs>
+    <linearGradient id="tr-mov-body" x1="98" y1="56" x2="184" y2="207" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E0D7FF"/>
+      <stop offset=".5" stop-color="#B69AFF"/>
+      <stop offset="1" stop-color="#8964E9"/>
+    </linearGradient>
+    <linearGradient id="tr-mov-edge" x1="113" y1="62" x2="173" y2="215" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5F0FF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#F5F0FF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M181 28C155 46 108 71 83 106C59 140 62 175 84 199C105 223 140 227 167 211C194 195 207 167 200 139C192 108 177 83 181 28Z" fill="url(#tr-mov-body)" stroke="#32244F" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M171 46C145 64 111 85 92 112C71 142 73 172 92 192C112 213 140 216 163 202C186 188 197 165 190 141C183 114 172 90 171 46Z" stroke="url(#tr-mov-edge)" stroke-width="3"/>
+  <path d="M86 181C106 202 133 205 156 192C174 181 186 161 186 142C199 170 182 199 163 209C134 225 103 211 86 181Z" fill="#6948BD" fill-opacity=".5"/>
+  <path d="M111 161L155 117M117 117H155V155" stroke="#32244F" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M98 106C112 89 129 77 145 67" stroke="#F7F1FF" stroke-opacity=".8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M38 181L62 205" stroke="#32244F" stroke-width="17" stroke-linecap="round"/>
+  <path d="M38 181L62 205" stroke="#B69AFF" stroke-width="11" stroke-linecap="round"/>
+</svg>

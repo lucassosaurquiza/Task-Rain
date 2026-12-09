@@ -33,6 +33,7 @@ select {
     opacity: 0;
     transform: translateY(-6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -43,9 +44,11 @@ select {
   0% {
     transform: scale(0.75);
   }
+
   55% {
     transform: scale(1.2);
   }
+
   100% {
     transform: scale(1);
   }
@@ -56,6 +59,7 @@ select {
     background-color: rgb(52 211 153 / 0.14);
     box-shadow: 0 0 0 1px rgb(52 211 153 / 0.35);
   }
+
   100% {
     background-color: rgb(24 24 27 / 0.6);
     box-shadow: 0 0 0 0 rgb(52 211 153 / 0);
@@ -68,6 +72,7 @@ select {
     transform: translateY(-8px);
     border-color: rgb(52 211 153 / 0.7);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -82,10 +87,12 @@ select {
 }
 
 @keyframes task-drop-target {
+
   0%,
   100% {
     box-shadow: 0 0 0 1px rgb(52 211 153 / 0.2);
   }
+
   50% {
     box-shadow: 0 0 0 4px rgb(52 211 153 / 0.12);
   }
@@ -121,12 +128,72 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .task-feedback-enter,
   .task-count-bump,
   .organizer-highlight,
   .task-card-enter,
   .task-spinner,
   .task-list-drop-target {
+    animation: none;
+  }
+}
+
+@keyframes user-rank-relaxed {
+
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-8px) scale(1.03);
+  }
+}
+
+@keyframes user-rank-moving {
+
+  0%,
+  100% {
+    transform: translateX(-3px) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateX(5px) rotate(2deg);
+  }
+}
+
+@keyframes user-rank-determined {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.user-rank-logo {
+  transform-origin: center;
+  will-change: transform;
+}
+
+.user-rank-logo--relajado {
+  animation: user-rank-relaxed 3.4s ease-in-out infinite;
+}
+
+.user-rank-logo--en_movimiento {
+  animation: user-rank-moving 2.2s ease-in-out infinite;
+}
+
+.user-rank-logo--determinante {
+  animation: user-rank-determined 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-rank-logo {
     animation: none;
   }
 }
