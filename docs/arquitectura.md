@@ -10,9 +10,10 @@ La API permite crear y listar tareas, editar sus títulos e importancia,
 y crear y listar objetivos con sus campos obligatorios y opcionales.
 La API también crea compromisos semanales vinculados al objetivo actual de la tarea.
 El listado de compromisos de la semana actual está disponible en la API.
-El retiro y la reincorporación están disponibles en la API. La integración de Hoy
-con el frontend y los cierres siguen pendientes. La finalización está disponible
-en la API, separando tarea terminada de compromiso cumplido.
+El frontend consume estas funciones y Hoy permite consultar, retirar y completar
+compromisos pendientes. La finalización separa tarea terminada de compromiso cumplido.
+Inicio muestra el avance de objetivos y el encabezado muestra el rango.
+La confirmación del logro de objetivos y los cierres semanales siguen pendientes.
 
 Referencias:
 
@@ -29,11 +30,31 @@ Referencias:
 
 ### Frontend
 
-- Las tareas siguen coordinadas desde App y guardadas en localStorage.
-- El frontend todavía no está conectado con la API.
-- El modelo Task usa brain_dump, important, today y completed.
-- Existen tipos de objetivos, semanas y compromisos semanales,
-  pero definir tipos no implementa su persistencia ni sus reglas.
+- App coordina las vistas Inicio, Tareas, Objetivos y Hoy mediante activeView.
+- api/tasks.ts, api/objectives.ts y api/weeklyCommitments.ts realizan las
+  solicitudes HTTP. Vite reenvía /api al backend en desarrollo.
+- ObjectivesProvider ejecuta useObjectives y comparte la carga, creación y estado
+  de objetivos con Header, Inicio, Tareas y Objetivos mediante useObjectivesContext.
+- useTasks mantiene el estado de tareas de cada vista que lo utiliza y consulta
+  la API al montarse. No existe un contexto compartido de tareas.
+- Tareas permite crear, cambiar importancia, asignar objetivos e incorporar a Hoy.
+- Hoy consulta compromisos activos de la semana y permite completarlos o retirarlos.
+- Objetivos permite crear metas y muestra la grilla completa con su progreso.
+- Inicio muestra hasta tres objetivos en curso como foco, con acceso a la grilla
+  completa. No muestra estadísticas simuladas ni incluye captura de tareas.
+- objectiveProgress.ts calcula tareas asociadas completadas / total × 100,
+  redondeando hacia abajo; sin tareas devuelve 0. Usa la asociación actual de tareas.
+- objectiveFocus.ts ordena por porcentaje mostrado, cantidad de tareas y fecha
+  de creación, en orden descendente. Excluye los objetivos logrados y aquellos
+  que tienen al menos una tarea y todas completadas.
+- Los objetivos en curso con todas sus tareas completadas aparecen en un bloque
+  separado. Se comparan cantidades exactas; no se cambia su estado automáticamente.
+- Header cuenta los objetivos con estado achieved y userRank.ts obtiene el rango:
+  0 a 2, Relajado; 3 a 5, En movimiento; 6 o más, Determinante.
+- Los tres logos SVG se sirven desde public; index.css define sus animaciones
+  y contempla prefers-reduced-motion.
+- Quedan archivos del prototipo local y de estadísticas simuladas, pero App
+  no los utiliza en las vistas activas. No son la persistencia del flujo actual.
 
 ### Backend
 
@@ -47,7 +68,7 @@ Referencias:
   actualiza una tarea existente y conserva su fecha de creación.
 - PATCH /tasks/:id/importance recibe un booleano isImportant y conserva
   título, identificador y fecha. Repetir el valor mantiene el resultado.
-- La tabla tasks contiene id, title, is_important, objective_id y created_at.
+- La tabla tasks contiene id, title, is_important, objective_id, completed_at y created_at.
   is_important es obligatorio, comienza en false y se devuelve como isImportant.
 - GET /objectives lista objetivos por creación e identificador descendentes.
 - POST /objectives valida title, successCriterion y period; devuelve 201.
@@ -154,14 +175,18 @@ Referencias:
 
 - Node Test Runner y Supertest.
 - Base separada task_rain_test.
-- 40 pruebas de integración de salud, tareas, objetivos, asociaciones,
+- Pruebas de integración de salud, tareas, objetivos, asociaciones,
   calendario semanal y compromisos, incluida concurrencia sobre la misma tarea.
-- 6 pruebas unitarias de calendario y validación de objetivos,
+- Pruebas unitarias de fechas y validación de objetivos,
   ejecutables sin PostgreSQL con test:unit.
-- Preparación y ejecución documentadas en pruebas-api.md.
+- Cantidades, preparación y resultados históricos documentados en pruebas-api.md.
+- El frontend tiene comprobaciones de ESLint y TypeScript; todavía no tiene
+  una suite automatizada persistida para progreso, foco y rangos.
 
-Los datos del frontend y del backend siguen separados.
-No existe sincronización ni migración automática entre ambos.
+PostgreSQL es la persistencia del flujo conectado. El estado de React representa
+los datos consultados y las operaciones confirmadas por la API.
+No hay sincronización en tiempo real de cambios externos ni importación automática
+de los datos del antiguo prototipo local.
 
 ## Responsabilidades propuestas
 
@@ -174,9 +199,9 @@ El cálculo no debería depender de React ni leer directamente localStorage.
 Debe recibir registros y una referencia temporal explícita, lo que permite
 probarlo y reutilizarlo.
 
-El frontend actual conserva su funcionamiento local hasta su integración.
-Para las funciones conectadas, el backend validará las acciones y será
-la fuente confiable de los datos y resultados.
+El backend valida las acciones de las funciones conectadas y es la fuente
+confiable de sus datos. Los porcentajes y rangos del frontend son derivados
+para presentación; no autorizan cambios de estado en la base.
 La interfaz no decidirá por sí sola el cumplimiento ni el cierre semanal.
 
 No se necesita agregar microservicios ni infraestructura de eventos
@@ -191,8 +216,8 @@ El modelo siguiente distingue los campos persistidos de las ampliaciones previst
 ### Tarea
 
 - Identidad estable, título y fecha de creación.
-- Importancia persistida mediante is_important; integración con las
-  columnas del frontend pendiente.
+- Importancia persistida mediante is_important y editable desde Tareas.
+  La interfaz actual utiliza una lista, no un tablero de columnas.
 - Cero o un objetivo actual, asignable antes de incorporarse a Hoy
   según D10. Relación implementada mediante objective_id y su endpoint.
 - Instante de finalización persistido en completed_at; null indica pendiente.
@@ -215,7 +240,8 @@ el estado ni una regla implementada que determine el logro.
 
 Para incorporar una tarea a Hoy, el objetivo debe estar en curso.
 Completar tareas no equivale automáticamente a lograr el objetivo.
-Las reglas de logro y reconocimientos siguen pendientes según P06.
+El porcentaje de tareas y los rangos visuales ya están implementados.
+La confirmación del logro y sus efectos siguen pendientes según P06.
 
 ### Semana
 
@@ -326,13 +352,13 @@ independientes de las mismas tareas por columna.
 
 ## Persistencia y transición
 
-Actualmente conviven dos almacenamientos independientes:
+El flujo actual de tareas, objetivos y compromisos utiliza PostgreSQL mediante
+la API. Los hooks conservan estado en memoria para presentar los datos y
+reflejar las operaciones confirmadas.
 
-- localStorage para las tareas del frontend.
-- PostgreSQL para tareas, objetivos, semanas y compromisos creados mediante la API.
-
-La integración debe establecer PostgreSQL como fuente de verdad
-para las funciones conectadas, sin mantener dos versiones divergentes.
+El código del prototipo con localStorage todavía existe, pero las vistas activas
+no lo utilizan. No hay una importación automática de los datos que pudiera
+conservar ese prototipo en el navegador.
 La política de trabajo sin conexión todavía no está definida.
 
 Antes de migrar los datos locales:
@@ -354,9 +380,8 @@ La exportación y recuperación de datos todavía no están implementadas.
 Express, TypeScript y PostgreSQL ya están implementados.
 Todavía falta:
 
-- Conectar el listado de activos y la finalización con el frontend.
-- Integrar las tareas, su importancia y los objetivos con el frontend.
-- Validar las transiciones y conservar el historial semanal.
+- Definir e implementar la confirmación del logro de objetivos y sus efectos.
+- Completar la consulta de semanas anteriores y los resultados históricos cerrados.
 - Implementar cierres transaccionales e idempotentes.
 - Completar D11: referencia de inicio del seguimiento y semanas posteriores vacías.
 - Resolver reaperturas y correcciones.
@@ -368,9 +393,10 @@ Las credenciales permanecen fuera de Git.
 
 ## Verificación
 
-La última ejecución verificada, el 18 de noviembre de 2026,
-aprobó las 46 pruebas existentes: 40 de integración y 6 unitarias.
-El chequeo TypeScript también pasó. En Postman se observó una respuesta 200
+El registro histórico del 18 de noviembre de 2026 documenta
+46 pruebas aprobadas: 40 de integración y 6 unitarias, junto con TypeScript.
+La actualización documental actual no reejecutó la suite de integración.
+En ese registro, en Postman se observó una respuesta 200
 al recuperar un compromiso existente; la creación y repetición están cubiertas
 por pruebas automatizadas. También se verificó en Postman GET
 /weekly-commitments/current con 200 y los títulos de tarea y objetivo.
@@ -378,6 +404,11 @@ Consultar pruebas-api.md para su alcance y ejecución.
 Las capturas de Postman muestran retiro con fecha y reincorporación con null,
 conservando el compromiso. El usuario confirmó la repetición del retiro y
 el recorrido del filtro de activos.
+
+En la revisión reciente del frontend pasaron ESLint y TypeScript sin emisión.
+También se ejecutaron comprobaciones puntuales en memoria de la selección de foco
+y del porcentaje: sin tareas, 1/3, 3/4, 199/200 y 200/200. Esas comprobaciones
+no constituyen una suite guardada en el repositorio ni una prueba visual del navegador.
 
 Pruebas pendientes del modelo semanal:
 

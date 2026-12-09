@@ -2,31 +2,35 @@
 
 ## Estado
 
-Especificación objetivo; no certifica funcionalidad implementada.
+Especificación con estado de implementación por función. Los criterios de
+aceptación describen el comportamiento esperado; no certifican una ejecución de pruebas.
 Las reglas numéricas se definen en [reglas de negocio](reglas-de-negocio.md).
 Los pendientes P01 a P09 bloquean solo las partes que dependen de ellos.
 
 Referencia de la implementación actual:
 
-- El frontend conserva captura, organización y finalización local.
-- Su modelo mezcla clasificación y finalización en status.
-- La API permite crear y listar tareas, editar títulos y cambiar importancia.
-- La API permite crear y listar objetivos con sus campos obligatorios y opcionales.
-- El frontend todavía no consume la API.
-- La API permite asignar, cambiar y quitar el objetivo actual de una tarea.
-- Existen 46 pruebas automatizadas: 40 de integración y 6 unitarias
-  de fechas y validación de objetivos.
-- La API crea y reutiliza compromisos semanales con su objetivo original.
-- La API lista los compromisos de la semana actual; falta conectarlos con Hoy
-  en el frontend. Retiro, reincorporación y finalización disponibles; cierres pendientes.
-- La pantalla de objetivos y el dashboard todavía no representan
-  el flujo semanal completo con datos reales.
+- El frontend consume la API para crear y listar tareas, cambiar su importancia
+  y asignar, cambiar o quitar su objetivo actual.
+- La edición de títulos está disponible en la API; falta su interfaz.
+- La creación y el listado de objetivos están integrados con el frontend.
+  ObjectivesProvider comparte su estado entre las vistas y el encabezado.
+- Hoy consulta los compromisos activos de la semana y permite completar tareas
+  o retirar compromisos. La incorporación y reincorporación se realizan desde Tareas.
+- Inicio muestra hasta tres objetivos en foco y separa los que tienen todas sus
+  tareas completadas sin confirmar automáticamente su logro. No muestra mocks.
+- Objetivos muestra la grilla completa y permite crear nuevas metas.
+- El progreso visual utiliza las tareas actualmente asociadas a cada objetivo.
+- El rango del encabezado depende de los objetivos con estado achieved.
+- Los cierres, resultados semanales oficiales e historial de semanas anteriores
+  siguen pendientes. Los compromisos de la semana actual ya están persistidos.
+- El alcance y las ejecuciones documentadas de las pruebas se consultan
+  en [Pruebas de API](pruebas-api.md).
 
 ## F01 — Capturar tareas rápidamente
 
 Estado del requisito: aceptado.
-Implementación: captura local y API de creación disponibles,
-todavía sin integración entre ambas.
+Implementación: captura desde Tareas integrada con POST /tasks y persistida
+en PostgreSQL. La lista se carga mediante GET /tasks.
 
 Como usuario quiero anotar tareas durante el día sin tener
 que asignarles un objetivo ni comprometerme a realizarlas todavía.
@@ -37,7 +41,7 @@ que asignarles un objetivo ni comprometerme a realizarlas todavía.
 - Rechazar títulos vacíos, compuestos por espacios o de otro tipo.
 - Crear un identificador y registrar el instante de creación.
 - Incorporar la tarea a Lluvia sin crear un compromiso semanal.
-- No modificar estadísticas, rachas ni penalizaciones.
+- No crear evaluación semanal, rachas ni penalizaciones por la captura.
 - Permitir títulos iguales: cada tarea tiene su propia identidad.
 - Conservar la entrada e informar si falla el guardado en la interfaz.
 
@@ -103,8 +107,8 @@ después de resolver P03.
 ## F04 — Incorporar una tarea a Hoy
 
 Estado del requisito: aceptado según R03.
-Implementación: POST /tasks/:id/commitments disponible y probado.
-La interfaz sigue siendo local y todavía no consume este endpoint.
+Implementación: POST /tasks/:id/commitments integrado con la acción de
+incorporación de Tareas. Hoy consulta los compromisos activos mediante la API.
 
 El POST no requiere body: usa el objetivo actual de la tarea y la semana
 calculada por el backend en America/Argentina/Buenos_Aires. Una incorporación
@@ -121,7 +125,8 @@ GET /weekly-commitments/current permite consultar la semana actual sin body.
 Devuelve 200 con un arreglo, vacío si no hay compromisos. Incluye taskTitle y
 objectiveTitle leídos de sus registros actuales, conserva el objetivo asociado
 al compromiso y ordena por addedAt e id ascendentes. Consultar no crea semanas
-ni compromisos y no inicia el seguimiento. La integración visual sigue pendiente.
+ni compromisos y no inicia el seguimiento. Hoy utiliza el filtro de activos;
+el listado completo de la semana sigue disponible en la API.
 Con active=true solo devuelve los no retirados y no completados; sin parámetro o con active=false
 incluye todos. Rechaza valores inválidos o repetidos con 400.
 
@@ -144,6 +149,7 @@ incluye todos. Rechaza valores inválidos o repetidos con 400.
 
 Estado del requisito: aceptado según R03 y R07.
 Implementación: retiro y reincorporación de la semana actual disponibles y probados.
+Hoy permite retirar; Tareas permite volver a incorporar mediante el mismo POST.
 Consulta de semanas anteriores y cierre semanal pendientes.
 
 PATCH /tasks/:id/commitments/current/withdraw no requiere body. Devuelve 200
@@ -173,8 +179,8 @@ La reincorporación limpia withdrawnAt; no se registra cada ciclo como un evento
 ## F06 — Completar y reabrir
 
 Estado: completar aceptado; reapertura pendiente según P02.
-Implementación: finalización local y PATCH /tasks/:id/complete disponibles,
-todavía sin integración entre frontend y API. Reapertura pendiente.
+Implementación: Hoy permite completar mediante PATCH /tasks/:id/complete;
+la tarea y el compromiso compatible se actualizan en el backend. Reapertura pendiente.
 
 El PATCH no requiere body. Devuelve 200 con completedAt, 400 ante UUID inválido
 y 404 si la tarea no existe. Conserva la primera fecha al repetir, incluso con
@@ -203,7 +209,22 @@ de tareas y compromisos muestran completedAt; active=true excluye los cumplidos.
 ## F07 — Consultar actividad y resultados por período
 
 Estado: consulta aceptada; agregación mensual y anual pendiente.
-Implementación: dashboard visual, sin evaluación semanal completa.
+Implementación parcial: Inicio muestra progreso de objetivos con datos de la API.
+La consulta de resultados semanales cerrados y las agregaciones siguen pendientes.
+
+### Inicio actual
+
+- Selecciona hasta tres objetivos con estado in_progress que todavía no tienen
+  todas sus tareas completadas. Ordena por porcentaje mostrado, cantidad de tareas
+  y fecha de creación, en orden descendente.
+- Los objetivos sin tareas pueden aparecer con 0%.
+- Los objetivos en curso con al menos una tarea y todas completadas aparecen
+  en el bloque "Tareas completadas", sin pasar automáticamente a achieved.
+- La selección de ese bloque compara cantidades exactas, no un porcentaje redondeado.
+- "Ver todos los objetivos" abre la grilla completa de Objetivos.
+- Distingue carga, error y ausencia de objetivos; no sustituye errores por ceros.
+
+### Consulta por período prevista
 
 - Priorizar el resumen en Inicio.
 - Permitir consultar actividad diaria sin asignarle una puntuación.
@@ -255,9 +276,11 @@ Implementación: pendiente.
 
 ## F09 — Gestionar objetivos
 
-Estado: requisito aceptado; reglas de logro pendientes según P06.
+Estado: requisito aceptado; progreso visual definido y confirmación del logro
+pendiente según P06.
 Implementación: tabla objectives, GET /objectives y POST /objectives
-disponibles. Frontend todavía sin integración con estas rutas.
+integrados con el frontend. Creación, listado y progreso disponibles;
+edición, eliminación y confirmación del logro pendientes.
 
 ### Alcance actual de la API
 
@@ -275,11 +298,24 @@ disponibles. Frontend todavía sin integración con estas rutas.
 - Se permiten fechas pasadas. No se infiere una fecha a partir de period.
 - El listado conserva la fecha como YYYY-MM-DD sin zona horaria.
 - No hay edición, eliminación ni cambios de estado de objetivos por API.
-- La asociación actual con tareas está persistida; no hay cálculo de progreso.
+- La asociación actual con tareas está persistida.
 - La suite cubre creación mensual y listado, valores iniciales,
   recorte de espacios, campos opcionales, calendario y rechazos de entradas.
 
-Modelo previsto:
+### Progreso y presentación actuales
+
+- ObjectivesProvider mantiene los objetivos compartidos entre Header, Inicio,
+  Tareas y Objetivos. Crear uno actualiza ese estado después de confirmar la API.
+- Objetivos muestra todas las metas, su criterio de éxito, período y progreso.
+- Progreso = tareas asociadas completadas / total de tareas asociadas × 100,
+  redondeado hacia abajo. Sin tareas asociadas muestra 0%.
+- Todas las tareas tienen el mismo peso; no se mide dificultad ni esfuerzo.
+- La asociación utilizada es la actual, no el objetivo histórico del compromiso.
+  Agregar o reasignar tareas puede cambiar el porcentaje.
+- Completar todas las tareas no confirma por sí mismo el criterio de éxito
+  ni modifica el estado del objetivo.
+
+Modelo:
 
 - Identificador, título, criterio de logro, período y estado.
 - Período semanal, mensual o anual.
@@ -293,16 +329,32 @@ Modelo previsto:
   pero no incorporarlas a Hoy.
 - Cada compromiso conserva el objetivo elegido al crearlo.
 - Completar tareas no marca automáticamente el objetivo como logrado.
-- No se muestra un porcentaje de progreso sin una fórmula aprobada.
+- El porcentaje sigue la fórmula de tareas asociadas; el estado achieved
+  es independiente de ese cálculo.
 
 Antes de implementar el logro y sus efectos, resolver P06:
-progreso, confirmación del resultado, cambios de estado y tratamiento
+confirmación del resultado, cambios de estado y tratamiento
 de compromisos pendientes cuando el objetivo se logra o archiva.
 
 ## F10 — Reconocer logros
 
-Estado: requisito aceptado; tipo de reconocimiento pendiente P06.
-Implementación: pendiente.
+Estado: rangos por objetivos logrados definidos; confirmación del logro
+y efectos de correcciones pendientes según P06.
+Implementación parcial: el encabezado calcula el rango a partir de objetivos
+con estado achieved y muestra el avance hasta el siguiente rango.
+
+| Objetivos logrados | Rango |
+| --- | --- |
+| 0 a 2 | Relajado |
+| 3 a 5 | En movimiento |
+| 6 o más | Determinante |
+
+Cada rango tiene un logo SVG con animación CSS. Se contempla la preferencia
+de movimiento reducido. El rango no es la clasificación semanal de F08.
+Completar todas las tareas no incrementa ese contador: todavía no existe una
+acción en la aplicación para confirmar el objetivo como logrado.
+
+Alcance pendiente:
 
 - Reconocer un objetivo alcanzado según su criterio aprobado.
 - Definir si también se reconocen hitos de constancia.
@@ -310,21 +362,23 @@ Implementación: pendiente.
 - Evitar entregas duplicadas por recarga o repetición de una acción.
 - Definir el efecto de correcciones sobre reconocimientos previos.
 
-No se consideran aprobados monedas, vidas, niveles ni premios concretos.
+Además de estos tres rangos, no se consideran aprobados monedas, vidas
+ni otros premios. No existe un historial de entrega de reconocimientos.
 Los casos de aceptación dependen de P02, P03 y P06.
 
 ## F11 — Persistencia y recuperación
 
-Estado: necesidad aceptada; integración y migración pendientes.
-Implementación: frontend con localStorage y API con PostgreSQL,
-todavía independientes.
+Estado: persistencia integrada; importación del prototipo y recuperación pendientes.
+Implementación: las vistas activas utilizan la API con PostgreSQL y estado
+en memoria de React. El código del prototipo con localStorage permanece,
+pero no se utiliza en ese flujo ni se importan sus datos automáticamente.
 
 - Persistir tareas y compromisos necesarios para el historial semanal.
 - Detectar errores de lectura, escritura y datos incompatibles.
 - No confundir almacenamiento vacío con datos corruptos.
 - No reemplazar datos fallidos automáticamente con mocks.
-- Integrar el frontend con la API sin mantener versiones divergentes.
-- Respaldar y validar los datos locales antes de migrarlos.
+- Mantener PostgreSQL como fuente de datos del flujo conectado.
+- Si se decide importar datos antiguos, respaldarlos y validarlos antes de migrarlos.
 - Evitar duplicados al repetir una importación.
 - No inventar compromisos históricos a partir de fechas de creación.
 - Mantener coherencia entre acciones y efectos sobre el historial.
@@ -336,4 +390,4 @@ todavía independientes.
 - Una operación fallida no deja tarea y compromiso contradictorios.
 - Una migración fallida conserva el origen recuperable.
 - La falta de historial previo no se interpreta como incumplimiento.
-- Las pruebas automatizadas utilizan task_rain_test, no task_rain.
+- Las pruebas de integración utilizan task_rain_test, no task_rain.

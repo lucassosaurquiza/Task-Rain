@@ -6,7 +6,7 @@ Fuente central de reglas para producto, funcionalidades y arquitectura.
 
 - Tarea: actividad capturada en la aplicación.
 - Registro: creación de una tarea en la lluvia. No genera
-  estadísticas ni penalizaciones por sí mismo.
+  evaluación semanal ni penalizaciones por sí mismo.
 - Objetivo: meta que orienta las tareas. Para incorporar una
   tarea a Hoy debe seleccionarse un objetivo en curso.
 - Compromiso semanal: registro que vincula una tarea con un
@@ -21,6 +21,10 @@ Fuente central de reglas para producto, funcionalidades y arquitectura.
   las tareas de la semana cerrada.
 - Racha: mecanismo pendiente de redefinición.
   La propuesta semanal todavía no tiene condiciones aprobadas.
+- Progreso de objetivo: proporción de tareas actualmente asociadas que están
+  completadas. No equivale al resultado semanal ni confirma el logro.
+- Rango personal: reconocimiento visual según el número de objetivos con
+  estado achieved; independiente de la clasificación semanal.
 
 Una tarea y su compromiso semanal no son el mismo registro.
 Cada combinación tarea + semana puede existir una sola vez.
@@ -31,19 +35,21 @@ Estado: aceptado según D08.
 
 - El usuario puede crear tareas en cualquier momento.
 - Lluvia e Importantes sirven para capturar y priorizar.
-- Crear, editar o mantener tareas en esas columnas
-  no genera estadísticas ni penalizaciones.
-- La evaluación comienza cuando una tarea se incorpora
+- Crear, editar o mantener tareas en ese recorrido
+  no genera evaluación semanal ni penalizaciones.
+- La evaluación semanal comienza cuando una tarea se incorpora
   a Hoy, vinculada a un objetivo en curso.
 
-Asociación actual aceptada según D10 (implementada en la API;
-compromisos semanales pendientes):
+Asociación actual aceptada según D10, implementada en la API y el frontend;
+los compromisos semanales también están persistidos:
 
 - Una tarea puede no tener objetivo o tener un único objetivo actual.
 - Un objetivo puede agrupar muchas tareas.
 - Se puede asignar el objetivo antes de incorporar la tarea a Hoy.
 - Esa asignación por sí sola no crea un compromiso semanal.
 - Cambiar la asociación actual no reasigna el objetivo de compromisos previos.
+- El progreso visual del objetivo usa esa asociación actual y puede cambiar
+  al agregar o reasignar tareas; no altera resultados semanales históricos.
 
 ## R02 — Días sin nuevas tareas
 
@@ -61,7 +67,7 @@ Estado: aceptado según D08.
 Estado: aceptado según D08.
 
 - El recorrido es Lluvia → Importantes → Hoy.
-- Lluvia e Importantes no generan estadísticas ni penalizaciones.
+- Lluvia e Importantes no generan evaluación semanal ni penalizaciones.
 - Para incorporar una tarea a Hoy debe elegirse un objetivo
   en curso y confirmarse la acción.
 - Sin objetivos en curso no se puede incorporar una tarea a Hoy.
@@ -170,7 +176,7 @@ Al cerrar:
 - Las correcciones de resultados cerrados requieren
   una política específica, todavía pendiente.
 
-  ## R08 — Estadísticas por período
+## R08 — Estadísticas por período
 
 - La actividad se registra durante la semana.
 - El resultado oficial semanal se publica al cierre, según R04 y R07.
@@ -189,9 +195,41 @@ Al cerrar:
 - Una semana cerrada sin compromisos es negativa.
 - No se aplican penalizaciones por días sin nuevas tareas.
 - No se descuentan puntos adicionales por cada tarea incumplida.
-- Los reconocimientos y las condiciones de racha siguen pendientes.
+- Los rangos por objetivos logrados se describen abajo. Las condiciones de racha
+  y otros reconocimientos siguen pendientes.
 - No se otorgan premios automáticamente por completar tareas
   sin una regla de logro aprobada.
+
+### Progreso de objetivos
+
+Implementación visual actual, descrita en D16:
+
+- Se cuentan las tareas cuya asociación actual corresponde al objetivo.
+- Una tarea está completada cuando completedAt no es null.
+- Progreso = tareas completadas / total de tareas asociadas × 100.
+  La interfaz redondea hacia abajo al entero y muestra 0% cuando no hay tareas.
+- Todas las tareas pesan lo mismo; el cálculo no mide dificultad ni esfuerzo.
+- Agregar o reasignar tareas puede cambiar el porcentaje.
+- Un objetivo con todas sus tareas completadas sigue en in_progress mientras
+  no se confirme su logro. Todavía no existe esa acción en la API ni la interfaz.
+- Para distinguir el bloque de tareas completadas se exige al menos una tarea
+  y se comparan cantidades exactas, no el porcentaje redondeado.
+
+### Rango personal
+
+El encabezado cuenta exclusivamente objetivos con estado achieved, según D17.
+Los límites del criterio actual evitan solapamientos:
+
+| Objetivos logrados | Rango |
+| --- | --- |
+| 0 a 2 | Relajado |
+| 3 a 5 | En movimiento |
+| 6 o más | Determinante |
+
+El progreso de tareas no incrementa por sí mismo este contador. Estos rangos
+no determinan la clasificación semanal, una racha ni el criterio de éxito.
+No existe un registro de entrega de premios ni una regla de corrección
+de reconocimientos implementada.
 
 ## Decisiones pendientes y resueltas
 
@@ -227,9 +265,13 @@ La configuración por usuario queda para la etapa multiusuario.
 
 ### P06 — Objetivos y reconocimientos
 
-Definir el criterio de logro, progreso y recompensas.
-Establecer qué ocurre si un objetivo se logra o archiva
-mientras todavía tiene tareas comprometidas pendientes.
+Resuelto para la presentación actual: porcentaje por tareas asociadas y tres
+rangos por cantidad de objetivos logrados, según R09 y D16–D17.
+
+Pendiente: definir cómo se confirma el criterio de éxito, quién cambia el estado
+a achieved y qué sucede con tareas o compromisos pendientes al lograr o archivar
+un objetivo. También faltan las políticas de reapertura, corrección y premios
+adicionales. El porcentaje no resuelve por sí solo estas decisiones.
 
 ### P07 — Captura de varias tareas
 

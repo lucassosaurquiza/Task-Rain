@@ -1,5 +1,5 @@
 import { useTasks } from "../../hooks/useTasks";
-import { useObjectives } from "../../hooks/useObjectives";
+import { useObjectivesContext } from "../../hooks/useObjectivesContext";
 import { incorporateTask } from "../../api/weeklyCommitments";
 
 import TaskInput from "./TaskInput";
@@ -20,7 +20,7 @@ function TasksPage() {
     objectives,
     isLoading: isLoadingObjectives,
     error: objectivesError,
-  } = useObjectives();
+  } = useObjectivesContext();
 
   return (
     <main className="flex flex-1 justify-center py-10">

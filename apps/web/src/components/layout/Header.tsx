@@ -1,3 +1,6 @@
+import { useObjectivesContext } from "../../hooks/useObjectivesContext";
+import HeaderRankSummary from "./HeaderRankSummary";
+
 type AppView = "home" | "tasks" | "objectives" | "today";
 
 type NavItem = {
@@ -30,14 +33,17 @@ const navItems: NavItem[] = [
 ];
 
 function Header({ activeView, onChangeView }: HeaderProps) {
+  const { objectives, isLoading, error } = useObjectivesContext();
+
+  const completedObjectives = objectives.filter(
+    (objective) => objective.status === "achieved",
+  ).length;
+
   return (
-    <header className="flex items-center justify-between border-b border-zinc-800 pb-5">
-      <div className="flex ">
-        <img
-          className="h-10 w-10 align-middle"
-          src="./task-rain-favicon.png"
-          alt=""
-        />
+    <header className="flex items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+      <div className="flex items-center gap-2">
+        <img className="h-10 w-10" src="./task-rain-favicon.png" alt="" />
+
         <h1 className="text-xl font-semibold tracking-tight text-zinc-50">
           Task Rain
         </h1>
@@ -64,12 +70,23 @@ function Header({ activeView, onChangeView }: HeaderProps) {
         })}
       </nav>
 
-      <button
-        type="button"
-        className="grid size-9 place-items-center rounded-full border border-zinc-800 bg-zinc-900 text-sm font-semibold text-emerald-300"
-      >
-        L
-      </button>
+      {isLoading ? (
+        <div
+          className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-xs text-zinc-400"
+          role="status"
+        >
+          Cargando rango...
+        </div>
+      ) : error ? (
+        <div
+          className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-xs text-rose-200"
+          title={error}
+        >
+          Rango no disponible
+        </div>
+      ) : (
+        <HeaderRankSummary completedObjectives={completedObjectives} />
+      )}
     </header>
   );
 }

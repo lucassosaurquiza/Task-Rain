@@ -1,79 +1,73 @@
-import { useObjectives } from "../../hooks/useObjectives";
+import { useObjectivesContext } from "../../hooks/useObjectivesContext";
+import { useTasks } from "../../hooks/useTasks";
+
 import ObjectiveForm from "../dashboard/ObjectiveForm";
-
-const periodLabels = {
-  weekly: "Semanal",
-  monthly: "Mensual",
-  yearly: "Anual",
-};
-
-const statusLabels = {
-  in_progress: "En progreso",
-  achieved: "Logrado",
-};
+import ObjectiveProgressCard from "../dashboard/ObjectiveProgressCard";
 
 function ObjectivesPage() {
-  const { objectives, isLoading, error, addObjective } = useObjectives();
+  const { objectives, isLoading, error, addObjective } = useObjectivesContext();
+
+  const { tasks, isLoading: isLoadingTasks, error: tasksError } = useTasks();
+
+  const isLoadingProgress = isLoading || isLoadingTasks;
+  const progressError = error ?? tasksError;
 
   return (
     <main className="flex flex-1 justify-center py-10">
-      <section className="w-full max-w-5xl rounded-lg border border-zinc-800 bg-zinc-900/60 p-6 md:p-8">
-        <h2 className="text-3xl font-semibold text-zinc-50">Objetivos</h2>
+      <section className="w-full max-w-6xl rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 md:p-8">
+        <div>
+          <h1 className="text-3xl font-semibold text-zinc-50">Objetivos</h1>
 
-        <p className="mt-3 text-sm text-zinc-400">
-          Las metas que querés alcanzar y cómo reconocerás que las lograste.
-        </p>
-        {!isLoading && !error && (
+          <p className="mt-3 text-sm leading-6 text-zinc-400">
+            Creá, revisá y administrá todas las metas que querés alcanzar.
+          </p>
+        </div>
+
+        {!isLoading && !error ? (
           <ObjectiveForm onCreateObjective={addObjective} />
-        )}
-        {isLoading && (
-          <p role="status" className="mt-6 text-zinc-400">
-            Cargando objetivos...
-          </p>
-        )}
+        ) : null}
 
-        {error && (
-          <p role="alert" className="mt-6 text-red-400">
-            {error}
-          </p>
-        )}
+        <section className="mt-10" aria-labelledby="all-objectives-title">
+          <div>
+            <h2
+              id="all-objectives-title"
+              className="text-2xl font-semibold text-zinc-50"
+            >
+              Todos tus objetivos
+            </h2>
 
-        {!isLoading &&
-          !error &&
-          (objectives.length === 0 ? (
-            <p className="mt-6 text-zinc-400">
+            <p className="mt-2 text-sm text-zinc-400">
+              El progreso se calcula según las tareas asociadas que completaste.
+            </p>
+          </div>
+
+          {isLoadingProgress ? (
+            <p role="status" className="mt-6 text-sm text-zinc-400">
+              Cargando objetivos y tareas...
+            </p>
+          ) : progressError ? (
+            <p
+              role="alert"
+              className="mt-6 rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200"
+            >
+              {progressError}
+            </p>
+          ) : objectives.length === 0 ? (
+            <p className="mt-6 rounded-xl border border-zinc-800 bg-zinc-950 p-5 text-sm text-zinc-400">
               Todavía no agregaste objetivos.
             </p>
           ) : (
-            <ul className="mt-6 space-y-3">
+            <div className="mt-6 grid gap-4 lg:grid-cols-2">
               {objectives.map((objective) => (
-                <li
+                <ObjectiveProgressCard
                   key={objective.id}
-                  className="rounded-md border border-zinc-800 bg-zinc-950 p-4"
-                >
-                  <h3 className="font-semibold text-zinc-100">
-                    {objective.title}
-                  </h3>
-
-                  <p className="mt-2 text-sm text-zinc-400">
-                    Criterio de éxito: {objective.successCriterion}
-                  </p>
-
-                  <p className="mt-2 text-sm text-emerald-300">
-                    {periodLabels[objective.period]}
-                    {" · "}
-                    {statusLabels[objective.status]}
-                  </p>
-
-                  {objective.targetDate && (
-                    <p className="mt-2 text-sm text-zinc-400">
-                      Fecha objetivo: {objective.targetDate}
-                    </p>
-                  )}
-                </li>
+                  objective={objective}
+                  tasks={tasks}
+                />
               ))}
-            </ul>
-          ))}
+            </div>
+          )}
+        </section>
       </section>
     </main>
   );
