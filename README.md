@@ -11,11 +11,13 @@ de forma incremental.
 - Hoy: incorporación desde Tareas, consulta de pendientes, retiro y finalización.
 - Objetivos: creación, listado completo y progreso por tareas asociadas.
 - Inicio: hasta tres objetivos en foco y un bloque para aquellos con todas
-  sus tareas completadas, cuyo logro todavía no fue confirmado.
+  sus tareas completadas que aún conserven el estado in_progress (datos anteriores o asociaciones modificadas).
 - Encabezado: rango según la cantidad de objetivos con estado `achieved`.
 
-Completar todas las tareas no cambia automáticamente el estado del objetivo.
-La confirmación del logro, los cierres semanales, las rachas y la consulta de
+Completar la última tarea asociada logra automáticamente el objetivo, con al menos
+una tarea y sin una segunda confirmación (D18). Desde Hoy se actualizan los objetivos
+compartidos y el rango sin recargar la página.
+Los cierres semanales, las rachas y la consulta de
 resultados históricos cerrados siguen pendientes. Tampoco hay autenticación
 ni separación de datos por usuario.
 
@@ -35,7 +37,7 @@ npm ci
 ```
 
 Preparar la base de desarrollo `task_rain` y el rol `task_rain_app`.
-Aplicar las migraciones de `apps/api/db/migrations` en orden, de `001` a `009`.
+Aplicar las migraciones de `apps/api/db/migrations` en orden, de `001` a `010`.
 En una base existente, aplicar solamente las pendientes.
 
 Crear `apps/api/.env` con los datos de la conexión local:

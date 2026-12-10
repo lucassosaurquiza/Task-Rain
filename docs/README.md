@@ -40,10 +40,13 @@ Próximos pasos propuestos:
 
 1. Verificar visualmente Inicio, la grilla de Objetivos y el rango,
    incluyendo carga, error, ausencia de datos y navegación.
-2. Resolver lo pendiente de P06 antes de implementar la confirmación del logro:
-   completar todas las tareas no equivale a cambiar el objetivo a achieved.
-3. Implementar esa acción desde persistencia y API hasta la interfaz,
-   con validaciones y pruebas proporcionales a las reglas acordadas.
+2. Definir dónde consultar las tareas completadas y mejorar el control de importancia.
+   Son necesidades señaladas por el usuario; todavía no se eligió su diseño.
+3. D18 ya está implementada: tarea, compromiso compatible y objetivo se coordinan
+   en una transacción y Hoy actualiza los objetivos compartidos. La suite cubre
+   finalización parcial, última tarea y repetición. Falta una prueba específica de
+   tareas distintas completadas simultáneamente para un mismo objetivo. Resolver
+   las políticas restantes de P06 antes de ampliar ese comportamiento.
 4. Completar D11: inicio del seguimiento y semanas posteriores vacías;
    después implementar el cierre semanal y sus resultados históricos.
 5. Resolver las reglas faltantes antes de agregar clasificación semanal,

@@ -22,7 +22,7 @@ Fuente central de reglas para producto, funcionalidades y arquitectura.
 - Racha: mecanismo pendiente de redefinición.
   La propuesta semanal todavía no tiene condiciones aprobadas.
 - Progreso de objetivo: proporción de tareas actualmente asociadas que están
-  completadas. No equivale al resultado semanal ni confirma el logro.
+  completadas. No equivale al resultado semanal; el logro automático se rige por D18.
 - Rango personal: reconocimiento visual según el número de objetivos con
   estado achieved; independiente de la clasificación semanal.
 
@@ -184,8 +184,8 @@ Al cerrar:
 - No se utilizan días de registro para puntuar el cumplimiento.
 - Los cálculos y cierres mensuales y anuales siguen pendientes.
 - Debe definirse cómo agrupar semanas que atraviesan dos meses.
-- El cumplimiento de tareas no equivale automáticamente
-  al logro de un objetivo.
+- El cumplimiento semanal y el logro del objetivo son medidas diferentes.
+  Completar todas las tareas actualmente asociadas debe lograr el objetivo según D18.
 
 ## R09 — Objetivos, reconocimientos y resultados negativos
 
@@ -210,10 +210,26 @@ Implementación visual actual, descrita en D16:
   La interfaz redondea hacia abajo al entero y muestra 0% cuando no hay tareas.
 - Todas las tareas pesan lo mismo; el cálculo no mide dificultad ni esfuerzo.
 - Agregar o reasignar tareas puede cambiar el porcentaje.
-- Un objetivo con todas sus tareas completadas sigue en in_progress mientras
-  no se confirme su logro. Todavía no existe esa acción en la API ni la interfaz.
+- Al completar una tarea, el backend aplica D18 al objetivo actualmente asociado.
+  No hay reconciliación automática al listar ni al cambiar asociaciones.
 - Para distinguir el bloque de tareas completadas se exige al menos una tarea
   y se comparan cantidades exactas, no el porcentaje redondeado.
+
+### Logro automático del objetivo
+
+Regla aprobada por el usuario el 9 de diciembre de 2026, registrada en D18;
+implementada en el flujo de finalización de tareas el 10 de diciembre de 2026:
+
+- Cada objetivo puede tener tantas tareas como el usuario necesite; no hay
+  un máximo de producto definido.
+- Debe tener al menos una tarea asociada para poder lograrse.
+- El usuario confirma individualmente cada tarea terminada.
+- Al terminar todas las tareas asociadas, el objetivo pasa automáticamente
+  a achieved. No se pide confirmar el objetivo otra vez.
+- Se comparan cantidades exactas: total mayor que cero y ninguna pendiente.
+- No se verifica externamente la honestidad de las confirmaciones.
+- El objetivo logrado cuenta para el rango sin duplicarse al repetir una petición.
+- Esto no reescribe compromisos ni resultados de semanas anteriores.
 
 ### Rango personal
 
@@ -268,10 +284,16 @@ La configuración por usuario queda para la etapa multiusuario.
 Resuelto para la presentación actual: porcentaje por tareas asociadas y tres
 rangos por cantidad de objetivos logrados, según R09 y D16–D17.
 
-Pendiente: definir cómo se confirma el criterio de éxito, quién cambia el estado
-a achieved y qué sucede con tareas o compromisos pendientes al lograr o archivar
-un objetivo. También faltan las políticas de reapertura, corrección y premios
-adicionales. El porcentaje no resuelve por sí solo estas decisiones.
+Resuelto según D18: el usuario confirma tareas; el backend debe lograr el objetivo
+automáticamente al completarlas todas, con al menos una. No requiere confirmación
+adicional del objetivo. Implementado al completar tareas; Hoy actualiza el estado
+compartido de objetivos después de la operación.
+
+Pendiente: políticas para agregar, quitar o reasignar tareas de un objetivo ya
+logrado; reapertura, archivo, correcciones y premios adicionales. También debe
+definirse el tratamiento de objetivos existentes con todas sus tareas completas
+y de asociaciones que cambien el conjunto de tareas. No se asume una política
+de reapertura ni de modificación del historial por esta decisión.
 
 ### P07 — Captura de varias tareas
 

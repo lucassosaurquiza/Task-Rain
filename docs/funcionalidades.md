@@ -17,7 +17,8 @@ Referencia de la implementación actual:
 - Hoy consulta los compromisos activos de la semana y permite completar tareas
   o retirar compromisos. La incorporación y reincorporación se realizan desde Tareas.
 - Inicio muestra hasta tres objetivos en foco y separa los que tienen todas sus
-  tareas completadas sin confirmar automáticamente su logro. No muestra mocks.
+  tareas completadas que aún sigan en progreso. La finalización de tareas aplica
+  D18 en el backend; la vista no reconcilia datos anteriores. No muestra mocks.
 - Objetivos muestra la grilla completa y permite crear nuevas metas.
 - El progreso visual utiliza las tareas actualmente asociadas a cada objetivo.
 - El rango del encabezado depende de los objetivos con estado achieved.
@@ -219,7 +220,8 @@ La consulta de resultados semanales cerrados y las agregaciones siguen pendiente
   y fecha de creación, en orden descendente.
 - Los objetivos sin tareas pueden aparecer con 0%.
 - Los objetivos en curso con al menos una tarea y todas completadas aparecen
-  en el bloque "Tareas completadas", sin pasar automáticamente a achieved.
+  en el bloque "Tareas completadas". Puede contener datos anteriores o asociaciones
+  modificadas: ese bloque no cambia estados. Completar una tarea sí aplica D18.
 - La selección de ese bloque compara cantidades exactas, no un porcentaje redondeado.
 - "Ver todos los objetivos" abre la grilla completa de Objetivos.
 - Distingue carga, error y ausencia de objetivos; no sustituye errores por ceros.
@@ -276,11 +278,11 @@ Implementación: pendiente.
 
 ## F09 — Gestionar objetivos
 
-Estado: requisito aceptado; progreso visual definido y confirmación del logro
-pendiente según P06.
+Estado: progreso visual definido y logro automático aprobado según D18.
+El logro está implementado al completar tareas; las políticas restantes de P06 siguen pendientes.
 Implementación: tabla objectives, GET /objectives y POST /objectives
 integrados con el frontend. Creación, listado y progreso disponibles;
-edición, eliminación y confirmación del logro pendientes.
+finalización automática al completar tareas disponible; edición y eliminación pendientes.
 
 ### Alcance actual de la API
 
@@ -297,7 +299,8 @@ edición, eliminación y confirmación del logro pendientes.
   texto vacío, espacios, hora y otros tipos se rechazan con 400.
 - Se permiten fechas pasadas. No se infiere una fecha a partir de period.
 - El listado conserva la fecha como YYYY-MM-DD sin zona horaria.
-- No hay edición, eliminación ni cambios de estado de objetivos por API.
+- No hay edición ni eliminación de objetivos. Su estado cambia automáticamente
+  mediante PATCH /tasks/:id/complete cuando se cumple D18.
 - La asociación actual con tareas está persistida.
 - La suite cubre creación mensual y listado, valores iniciales,
   recorte de espacios, campos opcionales, calendario y rechazos de entradas.
@@ -312,8 +315,8 @@ edición, eliminación y confirmación del logro pendientes.
 - Todas las tareas tienen el mismo peso; no se mide dificultad ni esfuerzo.
 - La asociación utilizada es la actual, no el objetivo histórico del compromiso.
   Agregar o reasignar tareas puede cambiar el porcentaje.
-- Completar todas las tareas no confirma por sí mismo el criterio de éxito
-  ni modifica el estado del objetivo.
+- Completar la última tarea asociada cambia el objetivo a achieved en el backend.
+  Desde Hoy se vuelve a consultar la colección compartida para actualizar el rango.
 
 Modelo:
 
@@ -328,18 +331,22 @@ Modelo:
 - Sin objetivos en curso, se permite capturar y priorizar tareas,
   pero no incorporarlas a Hoy.
 - Cada compromiso conserva el objetivo elegido al crearlo.
-- Completar tareas no marca automáticamente el objetivo como logrado.
-- El porcentaje sigue la fórmula de tareas asociadas; el estado achieved
-  es independiente de ese cálculo.
+- Sin tareas asociadas el objetivo no puede lograrse.
+- El usuario puede asociar tantas tareas como necesite; no hay un máximo de producto definido.
+- Completar una tarea manteniendo otras pendientes conserva in_progress.
+- Completar la última tarea pendiente debe pasar automáticamente a achieved,
+  sin un segundo botón de confirmación, según D18.
+- El backend comprueba cantidades exactas dentro de la transacción; no recibe
+  un porcentaje del navegador como prueba del logro.
+- Repetir la finalización no debe duplicar objetivos logrados ni avances de rango.
 
-Antes de implementar el logro y sus efectos, resolver P06:
-confirmación del resultado, cambios de estado y tratamiento
-de compromisos pendientes cuando el objetivo se logra o archiva.
+P06 conserva pendientes las modificaciones posteriores al logro, reapertura,
+archivo y el tratamiento de asociaciones cambiantes e historial existente.
 
 ## F10 — Reconocer logros
 
-Estado: rangos por objetivos logrados definidos; confirmación del logro
-y efectos de correcciones pendientes según P06.
+Estado: rangos por objetivos logrados y logro automático definidos.
+La automatización al completar tareas está implementada; correcciones pendientes según P06.
 Implementación parcial: el encabezado calcula el rango a partir de objetivos
 con estado achieved y muestra el avance hasta el siguiente rango.
 
@@ -351,12 +358,13 @@ con estado achieved y muestra el avance hasta el siguiente rango.
 
 Cada rango tiene un logo SVG con animación CSS. Se contempla la preferencia
 de movimiento reducido. El rango no es la clasificación semanal de F08.
-Completar todas las tareas no incrementa ese contador: todavía no existe una
-acción en la aplicación para confirmar el objetivo como logrado.
+Completar la última tarea asociada aplica D18. Desde Hoy se actualiza el contador
+sin recargar la página; el nombre del rango cambia al alcanzar 3 o 6 objetivos logrados.
 
 Alcance pendiente:
 
-- Reconocer un objetivo alcanzado según su criterio aprobado.
+- Definir la presentación de tareas completadas y mejorar el control de importancia
+  señalado por el usuario; no hay un diseño aprobado todavía.
 - Definir si también se reconocen hitos de constancia.
 - Conservar qué reconocimiento se entregó y por qué.
 - Evitar entregas duplicadas por recarga o repetición de una acción.

@@ -83,7 +83,8 @@ completadas y los ordena por porcentaje de avance, cantidad de tareas y
 fecha de creación descendente. Los objetivos sin tareas pueden aparecer con 0%.
 Los objetivos en curso con al menos una tarea y todas completadas aparecen
 en una sección separada, **Tareas completadas**, con una aclaración explícita:
-su logro todavía no está confirmado.
+su estado sigue en progreso. Este bloque puede contener datos anteriores o
+asociaciones modificadas; no reconcilia esos casos.
 
 La pantalla Objetivos conserva la lista completa. El progreso visual de cada
 objetivo se calcula con las tareas cuya asociación actual apunta a ese objetivo:
@@ -105,16 +106,16 @@ Este rango personal no es la clasificación semanal de R05. Completar todas las
 tareas de un objetivo no aumenta el rango mientras el objetivo continúe en
 `in_progress`.
 
-Todavía no existe en la API una operación para confirmar un objetivo como
-`achieved`. Tampoco están implementados el cierre semanal, la publicación de
-resultados cerrados, las agregaciones mensual y anual ni las rachas.
+La API logra automáticamente el objetivo al completar la última tarea asociada.
+No existe un botón adicional para confirmar el objetivo. Siguen pendientes el cierre
+semanal, la publicación de resultados cerrados, las agregaciones mensual y anual y las rachas.
 
 ## Experiencia actual
 
 Cuatro vistas principales:
 
 - Inicio: consulta de objetivos en foco y objetivos cuyas tareas actuales están
-  completas pero cuyo logro sigue pendiente de confirmación.
+  completas pero cuyo estado todavía sea in_progress.
 - Tareas: captura, marcado de importancia, asociación con objetivos e
   incorporación a Hoy.
 - Objetivos: creación y seguimiento de todas las metas y su progreso actual.
@@ -134,6 +135,18 @@ ni completa el ciclo semanal. Las rachas, la clasificación semanal y las
 recompensas se implementarán cuando sus reglas estén aprobadas. No se asumen
 monedas, niveles ni insignias adicionales.
 
+## Regla de logro aprobada
+
+El usuario define las tareas necesarias para su objetivo y confirma cada tarea
+cuando la termina. Un objetivo puede tener tantas tareas como necesite, sin un
+máximo de producto definido. No puede lograrse sin tareas.
+
+Al completar todas sus tareas asociadas, el objetivo debe pasar automáticamente
+a achieved. No se pide una segunda confirmación ni se verifica externamente
+la honestidad del usuario. Esta regla, registrada en D18, está implementada
+en la finalización de tareas. Desde Hoy se actualizan los objetivos compartidos
+y el rango sin recargar la página. No se ejecuta una reconciliación de datos anteriores.
+
 ## Próxima entrega funcional
 
 La prioridad sigue siendo el uso personal para validar el flujo. El frontend y
@@ -142,7 +155,8 @@ actuales de tareas, objetivos, semanas y compromisos.
 
 Los siguientes vacíos relevantes son:
 
-- Definir y persistir la confirmación del logro de un objetivo.
+- Definir una vista para consultar tareas completadas y mejorar el control de
+  importancia. Son necesidades señaladas por el usuario; el diseño está pendiente.
 - Completar el cierre semanal idempotente y el historial de resultados.
 - Definir la presentación de semanas vacías y las agregaciones posteriores.
 - Revisar qué ocurre con el progreso si una tarea cambia de objetivo, se reabre
@@ -166,7 +180,7 @@ Utilizar la versión funcional durante dos semanas y revisar:
 
 - Si registrar y planificar lleva poco esfuerzo.
 - Si los objetivos en foco ayudan a elegir qué hacer.
-- Si se entiende la diferencia entre completar tareas y confirmar un logro.
+- Si resulta claro que completar la última tarea logra automáticamente el objetivo.
 - Si el rango del Header motiva sin desplazar el criterio de éxito del objetivo.
 - Si las estadísticas ayudan a elegir qué hacer.
 - Si los resultados semanales incentivan a volver o generan abandono, cuando el

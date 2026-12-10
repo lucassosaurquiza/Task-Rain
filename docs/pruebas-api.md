@@ -30,6 +30,7 @@ En una base nueva, ejecutar una vez y en este orden:
 7. apps/api/db/migrations/007_create_weekly_commitments.sql
 8. apps/api/db/migrations/008_add_commitment_withdrawal.sql
 9. apps/api/db/migrations/009_add_completion.sql
+10. apps/api/db/migrations/010_allow_objective_status_update.sql
 
 En una base existente, ejecutar solamente las migraciones
 pendientes, respetando el orden.
@@ -83,7 +84,10 @@ La suite completa ejecuta app.test.ts, date.test.ts y objective-validation.test.
 Esta sección describe los casos presentes en el código de pruebas;
 no equivale a una nueva ejecución satisfactoria.
 
-La suite contiene 46 pruebas: 40 de integración y 6 unitarias.
+La suite contiene 47 pruebas: 41 de integración y 6 unitarias.
+El test de logro automático crea un objetivo con dos tareas y comprueba que
+completar la primera conserva in_progress, completar la última pasa a achieved
+y repetir ambas solicitudes no altera esos resultados. Limpia sus propios IDs.
 
 Cobertura de semanas y compromisos:
 
@@ -196,8 +200,12 @@ la creación válida por HTTP está cubierta con monthly y weekly.
 
 Registro histórico conservado de la documentación anterior: el 18 de noviembre
 de 2026 se informó una ejecución completa con 46 pruebas aprobadas y 0 fallidas.
-La actualización documental actual no reejecutó esa suite. Este registro no
-certifica el estado actual de PostgreSQL ni reemplaza una nueva ejecución.
+Nueva ejecución observada el 10 de diciembre de 2026: npm test -w apps/api
+aprobó 47 pruebas, sin fallos ni omisiones; npm run typecheck -w apps/api también
+pasó. En la integración del frontend pasaron npm run build:web y npm run lint:web.
+El usuario confirmó en Postman la transición a achieved y en la interfaz el
+aumento del contador al completar desde Hoy sin recargar. Esta comprobación
+manual no constituye una suite automatizada de navegador.
 
 Antes de las pruebas de integración se verifica el entorno y la base real.
 Las pruebas que crean tareas u objetivos eliminan sus propios registros
@@ -208,6 +216,8 @@ quedan sin compromisos. Comprueba el permiso DELETE antes de crear esos datos.
 Si el proceso se interrumpe abruptamente, pueden quedar datos
 de prueba.
 
-No hay cobertura de cambios de estado de objetivos, reaperturas
-ni cierres semanales. La suite
-tampoco simula fallos de PostgreSQL para comprobar las respuestas 500.
+El nuevo test cubre la transición del objetivo al completar tareas y su repetición.
+Quedan sin cobertura específica el objetivo sin tareas en completeObjectiveIfReady,
+la concurrencia entre tareas distintas del mismo objetivo y fallos transaccionales
+durante su finalización. Tampoco hay pruebas de reaperturas ni cierres semanales,
+ni simulación de fallos de PostgreSQL para comprobar las respuestas 500.

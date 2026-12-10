@@ -41,5 +41,16 @@ export function useObjectives() {
       ...currentObjectives,
     ]);
   }
-  return { objectives, isLoading, error, addObjective };
+  return { objectives, isLoading, error, addObjective, refreshObjectives };
+
+  async function refreshObjectives(): Promise<void> {
+    try {
+      const updatedObjectives = await listObjectives();
+
+      setObjectives(updatedObjectives);
+      setError(null);
+    } catch {
+      setError("No se pudo actualizar el progreso de los objetivos.");
+    }
+  }
 }

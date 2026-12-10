@@ -1,5 +1,6 @@
 import { pool } from "../db.js";
 import type { CreateObjectiveData } from "../validation/objective.js";
+import type { PoolClient } from "pg";
 
 export async function listObjectives() {
   const result = await pool.query(`
@@ -48,4 +49,38 @@ export async function createObjective(data: CreateObjectiveData) {
   );
 
   return result.rows[0];
+}
+
+export async function completeObjectiveIfReady(
+  client: PoolClient,
+  objectiveId: string,
+): Promise<boolean> {
+  await client.query(
+    `SELECT id
+     FROM public.objectives
+     WHERE id = $1
+     FOR UPDATE`,
+    [objectiveId],
+  );
+
+  const result = await client.query(
+    `UPDATE public.objectives AS o
+     SET status = 'achieved'
+     WHERE o.id = $1
+       AND o.status = 'in_progress'
+       AND EXISTS (
+         SELECT 1
+         FROM public.tasks AS t
+         WHERE t.objective_id = o.id
+       )
+       AND NOT EXISTS (
+         SELECT 1
+         FROM public.tasks AS t
+         WHERE t.objective_id = o.id
+           AND t.completed_at IS NULL
+       )`,
+    [objectiveId],
+  );
+
+  return result.rowCount === 1;
 }
