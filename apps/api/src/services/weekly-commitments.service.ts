@@ -1,4 +1,5 @@
 import { pool } from "../db.js";
+import { completeObjectiveIfReady } from "../repositories/objectives.repository.js";
 import {
   findTaskForCommitment,
   completeTask,
@@ -157,7 +158,7 @@ export async function completeTaskAndCommitment(taskId: string) {
   const client = await pool.connect();
 
   try {
-    await client.query("BEGIN");
+    await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
 
     const existing = await findTaskForCommitment(client, taskId);
 
@@ -175,6 +176,10 @@ export async function completeTaskAndCommitment(taskId: string) {
 
     if (existing.completedAt === null) {
       await completeWeeklyCommitment(client, taskId, completedAt);
+    }
+
+    if (task.objectiveId !== null) {
+      await completeObjectiveIfReady(client, task.objectiveId);
     }
 
     await client.query("COMMIT");

@@ -211,7 +211,7 @@ No incorporar NestJS en esta etapa.
 - Creación y listado de tareas, edición de título y cambio de importancia.
 - Creación y listado de objetivos con motivación, recompensa y fecha opcionales.
 - Validación del calendario en una función independiente de Express y PostgreSQL.
-- Nueve migraciones SQL versionadas y aplicadas manualmente.
+- Diez migraciones SQL versionadas y aplicadas manualmente.
 - Asociación actual opcional de tareas con objetivos mediante PATCH /tasks/:id/objective.
 - Pruebas con Node Test Runner, Supertest y task_rain_test.
 - Frontend conectado con la API para tareas, objetivos y compromisos.
@@ -340,6 +340,9 @@ multiusuario ni sincronización sin conexión.
 
 ## D16 — Usar el progreso actual para organizar objetivos en Inicio
 
+Nota posterior: D18 define el logro automático y reemplaza la indefinición sobre
+su confirmación. Lo siguiente conserva el estado de implementación de esta etapa.
+
 Estado: criterio actual e implementación visual revisada. Resuelve parcialmente
 la presentación de P06, no el criterio de logro.
 
@@ -373,7 +376,7 @@ está confirmado. La pantalla Objetivos muestra la colección completa.
 - Faltan definir confirmación, reapertura, archivo, recompensas adicionales
   a los rangos y el efecto de tareas pendientes al momento del logro.
 
-## D17 — Mostrar un rango personal según objetivos confirmados
+## D17 — Mostrar un rango personal según objetivos logrados
 
 Estado: criterio actual implementado en el frontend. No resuelve la
 clasificación semanal ni la racha de P09.
@@ -394,5 +397,47 @@ sus tareas actuales completadas no cuenta mientras su estado siga siendo
 
 Este rango es un reconocimiento personal acumulado. No clasifica semanas, no
 define una semana positiva, no modifica R04 y no establece condiciones de
-racha. Como la transición a `achieved` sigue pendiente en P06, el circuito aún
-no está completo de punta a punta.
+racha. D18 incorpora posteriormente la transición automática a `achieved`
+y la actualización del rango al completar desde Hoy.
+
+## D18 — Lograr automáticamente el objetivo al completar sus tareas
+
+Estado: aceptada por el usuario el 9 de diciembre de 2026; implementada y
+verificada el 10 de diciembre de 2026 en el flujo de finalización de tareas.
+
+### Decisión
+
+El usuario decide qué tareas necesita para su objetivo y confirma cada tarea
+cuando la termina. Puede asignar tantas tareas como necesite; no se define un
+máximo de producto. El objetivo requiere al menos una tarea y se considera
+logrado cuando todas las tareas asociadas están completadas.
+
+Al completar la última tarea pendiente, el backend debe cambiar el estado a
+achieved automáticamente. No hay una segunda confirmación del objetivo ni
+una comprobación externa de la honestidad del usuario.
+
+### Consecuencias técnicas
+
+- Usar cantidades exactas, no el porcentaje mostrado en React.
+- Coordinar tarea, compromiso compatible y objetivo en la misma transacción.
+- Considerar solicitudes repetidas y tareas completadas simultáneamente.
+- Actualizar el estado compartido de objetivos para reflejar el rango en la interfaz.
+- Conservar el historial semanal; lograr un objetivo no cumple compromisos anteriores.
+
+### Implementación y verificación
+
+- Migración 010: permiso UPDATE limitado a objectives.status.
+- completeObjectiveIfReady revisa las tareas actuales con el cliente de la
+  transacción; el servicio coordina tarea, compromiso compatible y objetivo.
+- useTodayCommitments actualiza los objetivos compartidos después de completar
+  una tarea asociada. El encabezado recalcula el rango con el estado de la API.
+- Un test de integración cubre dos tareas: primera completada, repetición,
+  última completada y repetición. La suite completa pasó con 47 pruebas.
+- El usuario confirmó el flujo manual en Postman y el contador en la interfaz.
+- Falta una prueba específica de concurrencia entre tareas distintas del mismo objetivo.
+
+### Alcance pendiente
+
+Esta decisión no define reapertura, archivo, cambios de tareas después del logro
+ni una reconciliación de objetivos existentes. Esas políticas permanecen en P06.
+Reemplaza la propuesta de un botón adicional de confirmación, que no se implementó.

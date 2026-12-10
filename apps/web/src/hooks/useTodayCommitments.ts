@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { listTodayCommitments, withdrawTask } from "../api/weeklyCommitments";
 import { completeTask } from "../api/tasks";
+import { useObjectivesContext } from "./useObjectivesContext";
 import type { WeeklyCommitmentListItem } from "../api/weeklyCommitments";
 
 export function useTodayCommitments() {
+  const { refreshObjectives } = useObjectivesContext();
   const [commitments, setCommitments] = useState<WeeklyCommitmentListItem[]>(
     [],
   );
@@ -54,8 +56,11 @@ export function useTodayCommitments() {
         (commitment) => commitment.taskId !== completedTask.id,
       ),
     );
-  }
 
+    if (completedTask.objectiveId !== null) {
+      await refreshObjectives();
+    }
+  }
   return {
     commitments,
     isLoading,

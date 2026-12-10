@@ -13,7 +13,8 @@ El listado de compromisos de la semana actual está disponible en la API.
 El frontend consume estas funciones y Hoy permite consultar, retirar y completar
 compromisos pendientes. La finalización separa tarea terminada de compromiso cumplido.
 Inicio muestra el avance de objetivos y el encabezado muestra el rango.
-La confirmación del logro de objetivos y los cierres semanales siguen pendientes.
+La finalización automática de objetivos según D18 está implementada.
+Los cierres semanales siguen pendientes.
 
 Referencias:
 
@@ -35,6 +36,9 @@ Referencias:
   solicitudes HTTP. Vite reenvía /api al backend en desarrollo.
 - ObjectivesProvider ejecuta useObjectives y comparte la carga, creación y estado
   de objetivos con Header, Inicio, Tareas y Objetivos mediante useObjectivesContext.
+  refreshObjectives vuelve a consultar la API al completar desde Hoy una tarea
+  asociada a un objetivo. Si falla, conserva los datos y registra un error de carga;
+  no presenta la tarea ya completada como una finalización fallida.
 - useTasks mantiene el estado de tareas de cada vista que lo utiliza y consulta
   la API al montarse. No existe un contexto compartido de tareas.
 - Tareas permite crear, cambiar importancia, asignar objetivos e incorporar a Hoy.
@@ -48,7 +52,9 @@ Referencias:
   de creación, en orden descendente. Excluye los objetivos logrados y aquellos
   que tienen al menos una tarea y todas completadas.
 - Los objetivos en curso con todas sus tareas completadas aparecen en un bloque
-  separado. Se comparan cantidades exactas; no se cambia su estado automáticamente.
+  separado. Puede incluir datos anteriores o asociaciones modificadas; el render
+  no escribe estados ni reconcilia estos casos. La finalización de tareas sí
+  aplica D18 en el backend.
 - Header cuenta los objetivos con estado achieved y userRank.ts obtiene el rango:
   0 a 2, Relajado; 3 a 5, En movimiento; 6 o más, Determinante.
 - Los tres logos SVG se sirven desde public; index.css define sus animaciones
@@ -168,7 +174,13 @@ Referencias:
 - La migración 009 agrega completed_at nullable en tasks y weekly_commitments,
   con permisos UPDATE limitados a esas columnas. Las respuestas de tareas y
   compromisos exponen completedAt; editar otros campos conserva esta fecha.
-- Las migraciones 001 a 009 están versionadas y se aplican manualmente.
+- completeTaskAndCommitment usa READ COMMITTED y el mismo cliente transaccional
+  para tarea, compromiso compatible y objetivo. completeObjectiveIfReady bloquea
+  el objetivo y luego lo cambia de in_progress a achieved si existe al menos una
+  tarea asociada y ninguna tiene completed_at en null. Repetir la finalización
+  vuelve a revisar el objetivo sin reescribir la fecha de la tarea ni el historial.
+- La migración 010 concede UPDATE únicamente sobre objectives.status al rol de la API.
+- Las migraciones 001 a 010 están versionadas y se aplican manualmente.
 - No hay autenticación ni separación de datos por usuario.
 
 ### Pruebas
@@ -234,14 +246,17 @@ La eliminación y las reaperturas requieren resolver P02 y P03.
 - Motivación, recompensa y fecha objetivo opcionales.
 - Puede tener varias tareas asociadas y compromisos que conservan su referencia.
 
-La creación y el listado básicos están implementados. Aunque la tabla
-admite los estados in_progress y achieved, no hay una ruta para cambiar
-el estado ni una regla implementada que determine el logro.
+La creación y el listado básicos están implementados. La tabla admite
+in_progress y achieved. No hay una ruta independiente para marcar el objetivo:
+PATCH /tasks/:id/complete aplica la regla de logro dentro de su transacción.
 
 Para incorporar una tarea a Hoy, el objetivo debe estar en curso.
-Completar tareas no equivale automáticamente a lograr el objetivo.
+La regla aprobada en D18 establece que completar todas las tareas asociadas,
+con al menos una, logra el objetivo automáticamente al finalizar una tarea.
 El porcentaje de tareas y los rangos visuales ya están implementados.
-La confirmación del logro y sus efectos siguen pendientes según P06.
+La finalización de tarea y objetivo se coordina en el backend, dentro de la
+misma transacción; el porcentaje calculado en React no decide la escritura.
+Las políticas de modificación posterior al logro siguen pendientes según P06.
 
 ### Semana
 
@@ -380,7 +395,8 @@ La exportación y recuperación de datos todavía no están implementadas.
 Express, TypeScript y PostgreSQL ya están implementados.
 Todavía falta:
 
-- Definir e implementar la confirmación del logro de objetivos y sus efectos.
+- Resolver las políticas de modificación posterior al logro y reconciliación
+  de objetivos existentes antes de ampliar D18.
 - Completar la consulta de semanas anteriores y los resultados históricos cerrados.
 - Implementar cierres transaccionales e idempotentes.
 - Completar D11: referencia de inicio del seguimiento y semanas posteriores vacías.
@@ -395,7 +411,11 @@ Las credenciales permanecen fuera de Git.
 
 El registro histórico del 18 de noviembre de 2026 documenta
 46 pruebas aprobadas: 40 de integración y 6 unitarias, junto con TypeScript.
-La actualización documental actual no reejecutó la suite de integración.
+El 10 de diciembre de 2026 se ejecutó la suite actual: 47 pruebas aprobadas
+(41 de integración y 6 unitarias), junto con typecheck del backend. También
+pasaron build:web y lint:web durante la integración del frontend. El usuario
+confirmó en Postman el logro automático y en la interfaz la actualización del
+contador al completar desde Hoy.
 En ese registro, en Postman se observó una respuesta 200
 al recuperar un compromiso existente; la creación y repetición están cubiertas
 por pruebas automatizadas. También se verificó en Postman GET
